@@ -318,6 +318,8 @@ const REASON_MAP = {
   near_silent: [400, "near_silent", "The audio was almost silent. Send a longer text, or select a different voice."],
   package_not_installed: [400, "engine_not_installed", "This computer does not have the engine or its language package. Download it in Vois Studio, or run: vois-cli model download --model <engine> (for a Fast language, add --language <code>)."],
   package_unavailable: [503, "engine_not_available", "This engine is not available to download yet."],
+  // A paid plan that Vois Studio cannot examine online (exit 7). A purchase does not correct it.
+  plan_unconfirmed: [503, "plan_unconfirmed", "Vois Studio cannot examine your paid plan online. Connect the computer to the internet, then try again."],
   voice_not_found: [404, "voice_not_found", "Vois Studio does not have this voice. GET /v1/audio/voices lists the voices."],
 };
 
@@ -345,7 +347,8 @@ export async function synthesize(job, { env = process.env } = {}) {
     // package_not_installed keeps the vois-cli detail: it names the missing engine or Fast language.
     const keepDetail = !REASON_MAP[reason] || reason === "package_not_installed";
     const text = detail && status !== 402 && keepDetail ? `${message} ${detail}` : message;
-    throw new HttpError(status, code, text, status === 503 ? 5 : undefined);
+    // plan_unconfirmed has no Retry-After: a new try only helps after the computer is online.
+    throw new HttpError(status, code, text, status === 503 && code !== "plan_unconfirmed" ? 5 : undefined);
   }
   const wav = res.stdout;
   if (job.format === "wav") return wav;
@@ -419,7 +422,8 @@ async function listVoices(env) {
   if (!cli) throw new HttpError(503, "vois_cli_not_found", "vois-cli was not found.");
   const res = await run(cli, ["voice", "list", "--source", "all", "--format", "json"], "", { env, timeoutMs: 30000 });
   if (res.code !== 0) {
-    const [status, code, message] = EXIT_MAP[res.code] || [500, "vois_cli_error", "vois-cli stopped with an error."];
+    const { reason } = cliError(res.stderr);
+    const [status, code, message] = (reason === "plan_unconfirmed" && REASON_MAP[reason]) || EXIT_MAP[res.code] || [500, "vois_cli_error", "vois-cli stopped with an error."];
     throw new HttpError(status, code, message);
   }
   return JSON.parse(res.stdout.toString("utf8"));

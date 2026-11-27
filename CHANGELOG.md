@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- When Vois Studio cannot examine a paid plan online (`data.reason: "plan_unconfirmed"`, exit code 7), the server gives `503 plan_unconfirmed` and tells the user to connect to the internet. This applies to `POST /v1/audio/speech` and `GET /v1/audio/voices`. The answer has no `Retry-After`. Before, the server gave `402 plan_required` with a link to the pricing page, also to a user who has a paid plan.
+
 ## 0.1.2
 
 - Agrees with Vois Studio 2.6.4. These did not change: `tts generate`, `voice list`, the WAV output, the exit codes, the `data.reason` values, the engine IDs and the Sonic voice IDs.
