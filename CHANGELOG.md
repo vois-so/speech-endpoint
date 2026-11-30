@@ -3,7 +3,7 @@
 ## 0.1.2
 
 - Agrees with Vois Studio 2.6.4. These did not change: `tts generate`, `voice list`, the WAV output, the exit codes, the `data.reason` values, the engine IDs and the Sonic voice IDs.
-- When a part of a text does not generate cleanly, vois-cli 2.6.4 gives the number of the sentence. The server keeps this text in the message of `500 generation_failed`.
+- When a part of a text is not clean at the end, vois-cli 2.6.4 stops with exit code 1, and the server gives `500 vois_cli_error`. The server keeps the vois-cli text in the message. For a text with more than one sentence, this text gives the number of the sentence.
 - On Windows, vois-cli 2.6.4 starts on a computer that does not have the Microsoft Visual C++ runtime.
 
 ## 0.1.1
