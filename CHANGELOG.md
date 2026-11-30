@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- Agrees with Vois Studio 2.6.4. These did not change: `tts generate`, `voice list`, the WAV output, the exit codes, the `data.reason` values, the engine IDs and the Sonic voice IDs.
+- When vois-cli reports the number of a sentence that it could not generate cleanly, vois-cli 2.6.4 stops with exit code 1. Then the server gives `500 vois_cli_error` and keeps the vois-cli text in the message. Almost silent audio gives `400 near_silent`, as before.
+- On Windows, vois-cli 2.6.4 starts on a computer that does not have the Microsoft Visual C++ runtime.
+
 ## 0.1.1
 
 - The live tests with Vois Studio 2.6.3 pass for all six engines.
