@@ -106,6 +106,7 @@ The server gives OpenAI-style errors: `{"error": {"message", "type", "code"}}`.
 | 404 | `voice_not_found` | Vois Studio does not have the voice. |
 | 501 | `ffmpeg_not_found` | Install ffmpeg, or use `wav` or `pcm`. |
 | 503 | `app_not_running` | Open Vois Studio, or type `vois-cli service start`. |
+| 503 | `plan_unconfirmed` | "Vois Studio could not confirm your paid plan. Connect the computer to the internet. Try again." A purchase does not correct this. |
 
 ## Problems and ideas
 

@@ -202,6 +202,7 @@ test("vois-cli exit codes become HTTP errors", async () => {
     [4, 404, "voice_not_found", "voice_not_found"],
     [1, 400, "engine_not_installed", "package_not_installed"],
     [1, 400, "voice_not_compatible", "incompatible_voice"],
+    [7, 503, "plan_unconfirmed", "plan_unconfirmed"],
   ];
   for (const [exit, status, code, reason] of cases) {
     const p2 = port + 1;
@@ -213,7 +214,7 @@ test("vois-cli exit codes become HTTP errors", async () => {
         headers: { "content-type": "application/json", ...auth },
         body: JSON.stringify({ input: "Hi.", voice: "alloy", response_format: "wav" }),
       });
-      got = { status: r.status, text: await r.text() };
+      got = { status: r.status, text: await r.text(), retry: r.headers.get("retry-after") };
     } finally {
       await s2.close();
     }
@@ -224,5 +225,25 @@ test("vois-cli exit codes become HTTP errors", async () => {
       assert.match(error.message, /--language <code>/);
       assert.match(error.message, /fake failure$/, "the vois-cli detail stays in the message");
     }
+    if (reason === "plan_unconfirmed") {
+      assert.match(error.message, /Connect the computer to the internet/);
+      assert.doesNotMatch(error.message, /pricing/, "a paid plan gets no purchase link");
+      assert.equal(got.retry, null, "no Retry-After while the computer is offline");
+    }
   }
+});
+
+test("GET /v1/audio/voices: a paid plan that Vois Studio cannot examine online gets no purchase link", async () => {
+  const p2 = port + 1;
+  const s2 = await start({ port: p2, token: TOKEN, config: { ...DEFAULT_CONFIG, port: p2 }, env: { ...env, FAKE_EXIT: "7", FAKE_REASON: "plan_unconfirmed" }, log: () => {} });
+  let got;
+  try {
+    const r = await fetch(`http://127.0.0.1:${p2}/v1/audio/voices`, { headers: auth });
+    got = { status: r.status, error: JSON.parse(await r.text()).error };
+  } finally {
+    await s2.close();
+  }
+  assert.equal(got.status, 503);
+  assert.equal(got.error.code, "plan_unconfirmed");
+  assert.doesNotMatch(got.error.message, /pricing/);
 });
