@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.3 (2026-12-05)
 
+- Agrees with Vois Studio 2.6.5. See the [Vois Studio changelog](https://vois.so/changelog?utm_source=github&utm_medium=speech-endpoint&utm_campaign=oss). For the server, these did not change: the flags of `tts generate` and `voice list`, the WAV output, the exit codes and the voice IDs. The new output folder errors of vois-cli 2.6.5 do not apply, because the server gets the audio from `--output -`.
 - When Vois Studio cannot examine a paid plan online (`data.reason: "plan_unconfirmed"`, exit code 7), the server gives `503 plan_unconfirmed` and tells the user to connect to the internet. This applies to `POST /v1/audio/speech` and `GET /v1/audio/voices`. The answer has no `Retry-After`. Before, the server gave `402 plan_required` with a link to the pricing page, also to a user who has a paid plan.
 
 ## 0.1.2
