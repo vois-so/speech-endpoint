@@ -73,7 +73,7 @@ const EXIT_MAP = {
   4: [404, "voice_not_found", "Vois Studio does not have this voice. GET /v1/audio/voices lists the voices."],
   5: [500, "generation_failed", "Vois Studio could not make the audio."],
   6: [500, "export_failed", "Vois Studio could not write the audio."],
-  7: [402, "plan_required", "Audio files from vois-cli need a paid Vois Studio plan or export credits. See https://vois.so/pricing"],
+  7: [402, "plan_required", "Audio files from vois-cli need a paid Vois Studio plan or export credits. See https://vois.so/pricing?utm_source=github&utm_medium=speech-endpoint&utm_campaign=oss"],
   8: [429, "quota_exceeded", "The quota of your Vois Studio plan is used."],
   9: [503, "timeout", "Vois Studio did not answer in time."],
   10: [503, "busy", "The Sonic queue is full. Try again."],
