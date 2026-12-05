@@ -319,7 +319,7 @@ const REASON_MAP = {
   package_not_installed: [400, "engine_not_installed", "This computer does not have the engine or its language package. Download it in Vois Studio, or run: vois-cli model download --model <engine> (for a Fast language, add --language <code>)."],
   package_unavailable: [503, "engine_not_available", "This engine is not available to download yet."],
   // A paid plan that Vois Studio cannot examine online (exit 7). A purchase does not correct it.
-  plan_unconfirmed: [503, "plan_unconfirmed", "Vois Studio cannot examine your paid plan online. Connect the computer to the internet, then try again."],
+  plan_unconfirmed: [503, "plan_unconfirmed", "Vois Studio could not confirm your paid plan. Connect the computer to the internet. Try again."],
   voice_not_found: [404, "voice_not_found", "Vois Studio does not have this voice. GET /v1/audio/voices lists the voices."],
 };
 
