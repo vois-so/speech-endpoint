@@ -39,7 +39,7 @@ process.stdin.on("end", () => {
   const code = Number(process.env.FAKE_EXIT || 0);
   if (code) {
     const data = process.env.FAKE_REASON ? { reason: process.env.FAKE_REASON } : undefined;
-    process.stderr.write(JSON.stringify({ error: { message: "fake failure", data } }) + "\\n");
+    process.stderr.write(JSON.stringify({ error: { message: process.env.FAKE_MESSAGE || "fake failure", data } }) + "\\n");
     process.exit(code);
   }
   if (process.argv.includes("voice")) {
@@ -203,10 +203,13 @@ test("vois-cli exit codes become HTTP errors", async () => {
     [1, 400, "engine_not_installed", "package_not_installed"],
     [1, 400, "voice_not_compatible", "incompatible_voice"],
     [7, 503, "plan_unconfirmed", "plan_unconfirmed"],
+    // Vois Studio 2.7.0 changes the memory message; the exit code stays 11.
+    [11, 503, "insufficient_memory", "", "There is not sufficient free memory to load the Omni engine. The engine must have approximately 10 GiB of free memory, but only 4 GiB is available."],
+    [11, 503, "insufficient_memory", "", "Not enough free memory to load the Omni engine. It needs about 10 GB free; 4 GB is available."],
   ];
-  for (const [exit, status, code, reason] of cases) {
+  for (const [exit, status, code, reason, message] of cases) {
     const p2 = port + 1;
-    const s2 = await start({ port: p2, token: TOKEN, config: { ...DEFAULT_CONFIG, port: p2 }, env: { ...env, FAKE_EXIT: String(exit), FAKE_REASON: reason || "" }, log: () => {} });
+    const s2 = await start({ port: p2, token: TOKEN, config: { ...DEFAULT_CONFIG, port: p2 }, env: { ...env, FAKE_EXIT: String(exit), FAKE_REASON: reason || "", FAKE_MESSAGE: message || "" }, log: () => {} });
     let got;
     try {
       const r = await fetch(`http://127.0.0.1:${p2}/v1/audio/speech`, {
@@ -225,6 +228,7 @@ test("vois-cli exit codes become HTTP errors", async () => {
       assert.match(error.message, /--language <code>/);
       assert.match(error.message, /fake failure$/, "the vois-cli detail stays in the message");
     }
+    if (message) assert.ok(error.message.endsWith(message), "the vois-cli detail stays in the message");
     if (reason === "plan_unconfirmed") {
       assert.match(error.message, /Connect the computer to the internet/);
       assert.doesNotMatch(error.message, /pricing/, "a paid plan gets no purchase link");
