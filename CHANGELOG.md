@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4 (2026-12-13)
+
+- Agrees with Vois Studio 2.7.0. See the [Vois Studio changelog](https://vois.so/changelog?utm_source=github&utm_medium=speech-endpoint&utm_campaign=oss). For the server, these did not change: the flags of `tts generate` and `voice list`, the WAV output and the exit codes. The `data.reason` values and the voice IDs also did not change.
+- Vois Studio 2.7.0 changes the message for exit code 11 (not sufficient free memory). The server continues to give `503 insufficient_memory` and adds the message of vois-cli. A new test makes sure that this occurs for the two messages.
+- With `speed`, Expressive, Multilingual, Omni and Craft keep the pitch of the voice in Vois Studio 2.7.0. For these engines and a speed that is not 1.0, Vois Studio does not use audio that a previous version keeps. It generates the audio again. Sonic, the default engine of the server, does not change.
+
 ## 0.1.3 (2026-12-05)
 
 - Agrees with Vois Studio 2.6.5. See the [Vois Studio changelog](https://vois.so/changelog?utm_source=github&utm_medium=speech-endpoint&utm_campaign=oss). For the server, these did not change: the flags of `tts generate` and `voice list`, the WAV output, the exit codes and the voice IDs. The new output folder errors of vois-cli 2.6.5 do not apply, because the server gets the audio from `--output -`.
